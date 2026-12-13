@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "A secure, database-backed full-stack to-do list workspace with multi-list organization, task filtering, and light/dark themes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
