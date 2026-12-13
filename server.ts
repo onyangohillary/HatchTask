@@ -21,6 +21,7 @@ import {
   deleteTask,
   findUserByEmail,
   getListsWithCounts,
+  getOrCreateDemoUser,
   getOrCreateUser,
   getTasksForList,
   updateList,
@@ -173,7 +174,10 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
 
     if (!existing.passwordHash) {
       res.status(401).json({
-        error: 'This email is registered with Google Sign-In. Click "Continue with Google".',
+        error:
+          existing.authProvider === 'demo'
+            ? 'Use the "Continue with Test Account" button to sign in to the test account.'
+            : 'This email is registered with Google Sign-In. Click "Continue with Google".',
       });
       return;
     }
@@ -253,6 +257,31 @@ app.post('/api/auth/logout', (req: Request, res: Response) => {
   }
   clearSessionCookie(req, res);
   res.json({ ok: true });
+});
+
+app.post('/api/auth/demo', async (req: Request, res: Response) => {
+  try {
+    if (!isSameOriginOrCustomHeader(req)) {
+      res.status(400).json({ error: 'Invalid request origin.' });
+      return;
+    }
+
+    const demoUser = await getOrCreateDemoUser();
+    const token = signSessionToken({
+      uid: demoUser.uid,
+      email: demoUser.email,
+      name: demoUser.displayName,
+    });
+    setSessionCookie(req, res, token);
+
+    res.json({
+      token,
+      user: demoUser,
+    });
+  } catch (error) {
+    console.error('Error in POST /api/auth/demo:', error);
+    res.status(500).json({ error: 'Unable to sign in to test account. Please try again.' });
+  }
 });
 
 app.get('/api/me', requireAuth, async (req: AuthRequest, res: Response) => {

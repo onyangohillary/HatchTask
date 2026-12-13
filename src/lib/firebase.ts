@@ -124,6 +124,29 @@ export async function restoreLocalSession(): Promise<UserProfile | null> {
   }
 }
 
+export async function signInWithTestAccount(): Promise<UserProfile> {
+  const res = await fetch('/api/auth/demo', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Requested-With': 'HatchTask',
+    },
+  });
+
+  const data = await parseJsonResponse<{
+    token?: string;
+    user?: UserProfile;
+    error?: string;
+  }>(res);
+  if (!res.ok || !data.token || !data.user) {
+    throw new Error(data.error || 'Unable to sign in to test account. Please try again.');
+  }
+
+  inMemorySessionToken = data.token;
+  return data.user;
+}
+
 export async function logOut(): Promise<void> {
   inMemorySessionToken = null;
   try {

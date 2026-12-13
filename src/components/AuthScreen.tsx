@@ -7,12 +7,14 @@ import {
   Loader2,
   Moon,
   Sun,
+  User,
 } from 'lucide-react';
 import {
   mapAuthError,
   registerWithEmail,
   signInWithEmail,
   signInWithGoogle,
+  signInWithTestAccount,
 } from '../lib/firebase.ts';
 import type { ThemeMode, UserProfile } from '../types.ts';
 
@@ -39,9 +41,10 @@ export function AuthScreen({
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const isBusy = isSubmitting || isGoogleLoading;
+  const isBusy = isSubmitting || isGoogleLoading || isDemoLoading;
 
   const handleModeChange = (nextMode: 'login' | 'register') => {
     setErrorMessage(null);
@@ -98,6 +101,19 @@ export function AuthScreen({
       setErrorMessage(mapAuthError(err));
     } finally {
       setIsGoogleLoading(false);
+    }
+  };
+
+  const handleTestAccountSignIn = async () => {
+    setErrorMessage(null);
+    setIsDemoLoading(true);
+    try {
+      const user = await signInWithTestAccount();
+      onLocalAuthSuccess(user);
+    } catch (err) {
+      setErrorMessage(mapAuthError(err));
+    } finally {
+      setIsDemoLoading(false);
     }
   };
 
@@ -257,6 +273,20 @@ export function AuthScreen({
                       </svg>
                     )}
                     <span>Continue with Google</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleTestAccountSignIn}
+                    disabled={isBusy}
+                    className="w-full min-h-[44px] px-4 py-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm font-medium text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2.5 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                  >
+                    {isDemoLoading ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      <User className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
+                    )}
+                    <span>Continue with Test Account</span>
                   </button>
 
                   <div className="relative flex items-center">

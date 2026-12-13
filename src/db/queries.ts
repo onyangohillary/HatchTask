@@ -81,6 +81,143 @@ export async function createLocalUser(
   }
 }
 
+export async function getOrCreateDemoUser() {
+  const demoUid = 'local:demo-account';
+  const demoEmail = 'demo@hatchtask.app';
+  const demoName = 'Test Account';
+
+  try {
+    return await db.transaction(async (tx) => {
+      const [existing] = await tx
+        .select({
+          id: users.id,
+          uid: users.uid,
+          email: users.email,
+          displayName: users.displayName,
+        })
+        .from(users)
+        .where(eq(users.uid, demoUid))
+        .limit(1);
+
+      if (existing) {
+        return existing;
+      }
+
+      const [created] = await tx
+        .insert(users)
+        .values({
+          uid: demoUid,
+          email: demoEmail,
+          displayName: demoName,
+          passwordHash: null,
+          authProvider: 'demo',
+        })
+        .onConflictDoNothing({ target: users.uid })
+        .returning({
+          id: users.id,
+          uid: users.uid,
+          email: users.email,
+          displayName: users.displayName,
+        });
+
+      const userRecord =
+        created ??
+        (
+          await tx
+            .select({
+              id: users.id,
+              uid: users.uid,
+              email: users.email,
+              displayName: users.displayName,
+            })
+            .from(users)
+            .where(eq(users.uid, demoUid))
+            .limit(1)
+        )[0];
+
+      if (!userRecord) {
+        throw new Error('Unable to initialize test account.');
+      }
+
+      const existingLists = await tx
+        .select({ id: lists.id })
+        .from(lists)
+        .where(eq(lists.userId, userRecord.id))
+        .limit(1);
+
+      if (existingLists.length === 0) {
+        const today = new Date();
+        const formatOffsetDate = (offsetDays: number) => {
+          const d = new Date(today);
+          d.setDate(d.getDate() + offsetDays);
+          return d.toISOString().slice(0, 10);
+        };
+
+        const [gettingStartedList, sprintList] = await tx
+          .insert(lists)
+          .values([
+            {
+              userId: userRecord.id,
+              name: 'Getting Started',
+              description: 'Sample tasks to explore your HatchTask workspace',
+            },
+            {
+              userId: userRecord.id,
+              name: 'Weekly Sprint',
+              description: 'Example checklist for upcoming team milestones',
+            },
+          ])
+          .returning({ id: lists.id });
+
+        if (gettingStartedList && sprintList) {
+          await tx.insert(tasks).values([
+            {
+              userId: userRecord.id,
+              listId: gettingStartedList.id,
+              title: 'Try filtering tasks by All, Open, or Done',
+              isCompleted: true,
+              dueDate: null,
+            },
+            {
+              userId: userRecord.id,
+              listId: gettingStartedList.id,
+              title: 'Double-click any task to edit its title or due date',
+              isCompleted: false,
+              dueDate: formatOffsetDate(2),
+            },
+            {
+              userId: userRecord.id,
+              listId: gettingStartedList.id,
+              title: 'Create a new task list from the left sidebar',
+              isCompleted: false,
+              dueDate: formatOffsetDate(5),
+            },
+            {
+              userId: userRecord.id,
+              listId: sprintList.id,
+              title: 'Publish release checklist to engineering channel',
+              isCompleted: true,
+              dueDate: formatOffsetDate(-1),
+            },
+            {
+              userId: userRecord.id,
+              listId: sprintList.id,
+              title: 'Review Q4 launch readiness items',
+              isCompleted: false,
+              dueDate: formatOffsetDate(3),
+            },
+          ]);
+        }
+      }
+
+      return userRecord;
+    });
+  } catch (error) {
+    console.error('Failed to initialize demo user:', error);
+    throw new Error('Database query failed. Please try again later.', { cause: error });
+  }
+}
+
 export async function getOrCreateUser(
   uid: string,
   email: string,
