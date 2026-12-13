@@ -140,7 +140,7 @@ export async function signInWithTestAccount(): Promise<UserProfile> {
     error?: string;
   }>(res);
   if (!res.ok || !data.token || !data.user) {
-    throw new Error(data.error || 'Unable to sign in to test account. Please try again.');
+    throw new Error(data.error || 'Unable to sign in to guest account. Please try again.');
   }
 
   inMemorySessionToken = data.token;

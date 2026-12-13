@@ -84,5 +84,5 @@ Firebase client/project configuration is loaded from `firebase-applet-config.jso
 ## Known Limitations
 
 - **Database Hosting**: This project uses PostgreSQL via Cloud SQL with Drizzle ORM rather than external Supabase hosting.
-- **Test Account**: Use the **Continue with Test Account** button on the sign-in screen to enter a pre-seeded PostgreSQL test workspace (`demo@hatchtask.app`) with sample lists and tasks without any hardcoded passwords, or register your own account / sign in with Google.
+- **Guest Account**: Use the **Continue with Guest Account** button on the sign-in screen to enter a pre-seeded PostgreSQL guest workspace (`demo@hatchtask.app`) with sample lists and tasks without any hardcoded passwords, or register your own account / sign in with Google.
 

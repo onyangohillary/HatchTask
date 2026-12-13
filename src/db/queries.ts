@@ -84,7 +84,7 @@ export async function createLocalUser(
 export async function getOrCreateDemoUser() {
   const demoUid = 'local:demo-account';
   const demoEmail = 'demo@hatchtask.app';
-  const demoName = 'Test Account';
+  const demoName = 'Guest Account';
 
   try {
     return await db.transaction(async (tx) => {
@@ -100,6 +100,19 @@ export async function getOrCreateDemoUser() {
         .limit(1);
 
       if (existing) {
+        if (existing.displayName !== demoName) {
+          const [updated] = await tx
+            .update(users)
+            .set({ displayName: demoName, updatedAt: new Date() })
+            .where(eq(users.id, existing.id))
+            .returning({
+              id: users.id,
+              uid: users.uid,
+              email: users.email,
+              displayName: users.displayName,
+            });
+          return updated ?? { ...existing, displayName: demoName };
+        }
         return existing;
       }
 
@@ -136,7 +149,7 @@ export async function getOrCreateDemoUser() {
         )[0];
 
       if (!userRecord) {
-        throw new Error('Unable to initialize test account.');
+        throw new Error('Unable to initialize guest account.');
       }
 
       const existingLists = await tx

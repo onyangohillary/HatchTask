@@ -176,7 +176,7 @@ app.post('/api/auth/login', async (req: Request, res: Response) => {
       res.status(401).json({
         error:
           existing.authProvider === 'demo'
-            ? 'Use the "Continue with Test Account" button to sign in to the test account.'
+            ? 'Use the "Continue with Guest Account" button to sign in to the guest account.'
             : 'This email is registered with Google Sign-In. Click "Continue with Google".',
       });
       return;
@@ -280,7 +280,7 @@ app.post('/api/auth/demo', async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Error in POST /api/auth/demo:', error);
-    res.status(500).json({ error: 'Unable to sign in to test account. Please try again.' });
+    res.status(500).json({ error: 'Unable to sign in to guest account. Please try again.' });
   }
 });
 

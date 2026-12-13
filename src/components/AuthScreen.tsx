@@ -286,7 +286,7 @@ export function AuthScreen({
                     ) : (
                       <User className="w-4 h-4 shrink-0 text-blue-600 dark:text-blue-400" />
                     )}
-                    <span>Continue with Test Account</span>
+                    <span>Continue with Guest Account</span>
                   </button>
 
                   <div className="relative flex items-center">
